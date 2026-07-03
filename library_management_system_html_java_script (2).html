@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Library Management System</title>
+<style>
+body { font-family: Arial; background:#cce7ff; margin:0; }
+header { background:#0077cc; color:#fff; text-align:center; padding:15px; font-size:24px; font-weight:bold; }
+.container { width:650px; margin:20px auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 10px gray; }
+.title { text-align:center; font-size:22px; margin-bottom:10px; color:#333; }
+input { margin:8px 0; padding:10px; width:95%; border-radius:5px; border:1px solid #ccc; }
+button { margin:6px 0; padding:10px; width:100%; border:none; border-radius:6px; background:#28a745; color:#fff; font-size:16px; cursor:pointer; }
+button:hover { background:#218838; }
+.menu button { background:#007bff; }
+.menu button:hover { background:#0056b3; }
+.back { background:#ff9800; }
+.back:hover { background:#e68900; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<header>LIBRARY MANAGEMENT SYSTEM</header>
+
+<div class="container" id="loginDiv">
+<div class="title">Login</div>
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMsg" style="color:red;"></p>
+</div>
+
+<div class="container hidden" id="mainDiv">
+<div class="title" id="pageTitle">MAIN MENU</div>
+
+<div class="menu" id="menuSection">
+<button onclick="openSection('book','ADD BOOK MODULE')">📚 Add Book</button>
+<button onclick="openSection('student','STUDENT ENTRY MODULE')">🎓 Add Student</button>
+<button onclick="openSection('issue','BOOK ISSUE MODULE')">📖 Issue Book</button>
+<button onclick="openSection('return','BOOK RETURN MODULE')">🔄 Return Book</button>
+<button onclick="openSection('report','REPORTS MODULE')">📊 Reports</button>
+</div>
+
+<div id="book" class="hidden">
+<input id="bookId" placeholder="Book ID">
+<input id="bookName" placeholder="Book Name">
+<input id="author" placeholder="Author">
+<input id="qty" type="number" placeholder="Quantity">
+<button onclick="addBook()">Add Book</button>
+<button class="back" onclick="goMenu()">⬅ Back to Main Menu</button>
+</div>
+
+<div id="student" class="hidden">
+<input id="studentId" placeholder="Student ID">
+<input id="studentName" placeholder="Student Name">
+<input id="dept" placeholder="Department">
+<button onclick="addStudent()">Add Student</button>
+<button class="back" onclick="goMenu()">⬅ Back to Main Menu</button>
+</div>
+
+<div id="issue" class="hidden">
+<input id="issueStudent" placeholder="Student ID">
+<input id="issueBookId" placeholder="Book ID">
+<button onclick="issueBook()">Issue Book</button>
+<button class="back" onclick="goMenu()">⬅ Back to Main Menu</button>
+</div>
+
+<div id="return" class="hidden">
+<input id="returnStudent" placeholder="Student ID">
+<input id="returnBookId" placeholder="Book ID">
+<button onclick="returnBook()">Return Book</button>
+<p id="fine" style="color:blue;"></p>
+<button class="back" onclick="goMenu()">⬅ Back to Main Menu</button>
+</div>
+
+<div id="report" class="hidden">
+<button onclick="showBooks()">All Books</button>
+<button onclick="showStudents()">All Students</button>
+<button onclick="showIssued()">Issued Books</button>
+<pre id="output"></pre>
+<button class="back" onclick="goMenu()">⬅ Back to Main Menu</button>
+</div>
+
+</div>
+
+<script>
+let users = {"admin":"admin123"};
+let books = {};
+let students = {};
+let issued = {};
+
+function login(){
+let u = username.value;
+let p = password.value;
+if(users[u]===p){
+loginDiv.classList.add('hidden');
+mainDiv.classList.remove('hidden');
+setTitle('MAIN MENU');
+}else{
+loginMsg.innerText="Invalid Login";
+}
+}
+
+function setTitle(text){ document.getElementById('pageTitle').innerText=text; }
+
+function openSection(id,title){
+document.querySelectorAll('#mainDiv > div').forEach(d=>d.classList.add('hidden'));
+document.getElementById('menuSection').classList.add('hidden');
+document.getElementById(id).classList.remove('hidden');
+setTitle(title);
+}
+
+function goMenu(){
+document.querySelectorAll('#mainDiv > div').forEach(d=>d.classList.add('hidden'));
+document.getElementById('menuSection').classList.remove('hidden');
+setTitle('MAIN MENU');
+}
+
+function addBook(){
+let id = bookId.value;
+books[id]={name:bookName.value, author:author.value, qty:parseInt(qty.value)};
+alert('Book Added Successfully');
+}
+
+function addStudent(){
+let id = studentId.value;
+students[id]={name:studentName.value, dept:dept.value};
+alert('Student Added Successfully');
+}
+
+function issueBook(){
+let s = issueStudent.value;
+let b = issueBookId.value;
+if(!students[s]) return alert('Student not found');
+if(!books[b] || books[b].qty<=0) return alert('Book not available');
+issued[s+"_"+b]={date:new Date()};
+books[b].qty--;
+alert('Book Issued Successfully');
+}
+
+function returnBook(){
+let s = returnStudent.value;
+let b = returnBookId.value;
+let key=s+"_"+b;
+if(!issued[key]) return alert('No record found');
+let days=(new Date()-new Date(issued[key].date))/(1000*60*60*24);
+let fine=days>7?Math.floor((days-7)*5):0;
+delete issued[key];
+books[b].qty++;
+fineText = document.getElementById('fine');
+fineText.innerText="Fine: Rs."+fine;
+}
+
+function showBooks(){ output.innerText=JSON.stringify(books,null,2); }
+function showStudents(){ output.innerText=JSON.stringify(students,null,2); }
+function showIssued(){ output.innerText=JSON.stringify(issued,null,2); }
+</script>
+
+</body>
+</html>
